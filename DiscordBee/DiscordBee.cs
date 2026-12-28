@@ -21,7 +21,7 @@ using Timer = System.Timers.Timer;
 public sealed class PresenceHost
 {
   const string PluginName = "DiscordBee";
-  const string Version = "4.0.0";
+  const string Version = "4.1.0";
 
   private MusicBeeApiClient _mbApiInterface;
   private readonly DiscordClient _discordClient = new DiscordClient();
@@ -313,6 +313,7 @@ public sealed class PresenceHost
     Debug.WriteLine("DiscordBee: Updating Presence with PlayState {0}...", playState);
     RichPresence presence = new RichPresence
     {
+      Type = _settings.ListeningActivity ? ActivityType.Listening : ActivityType.Playing,
       Assets = new Assets(),
       Timestamps = new Timestamps()
     };
@@ -345,25 +346,47 @@ public sealed class PresenceHost
 
   void ApplyButton(RichPresence presence, Dictionary<string, string> metadata)
   {
-    if (!_settings.ShowButton)
+    List<Button> buttons = new List<Button>();
+    if (_settings.ShowButton)
+    {
+      TryAddButton(buttons, _settings.ButtonLabel, _settings.ButtonUrl, metadata);
+    }
+
+    if (_settings.ShowButton2)
+    {
+      TryAddButton(buttons, _settings.ButtonLabel2, _settings.ButtonUrl2, metadata);
+    }
+
+    if (buttons.Count > 0)
+    {
+      presence.Buttons = buttons.ToArray();
+    }
+  }
+
+  void TryAddButton(List<Button> buttons, string label, string url, Dictionary<string, string> metadata)
+  {
+    if (buttons.Count >= 2 || string.IsNullOrWhiteSpace(label))
     {
       return;
     }
 
-    string uri = _layoutHandler.RenderUrl(_settings.ButtonUrl, metadata, '\\');
+    string uri = _layoutHandler.RenderUrl(url, metadata, '\\');
     if (!ValidationHelpers.ValidateUri(uri))
     {
       return;
     }
 
-    presence.Buttons = new[]
+    string padded = PadDiscordString(label.Trim());
+    if (padded.Length > 32)
     {
-      new Button
-      {
-        Label = PadDiscordString(_settings.ButtonLabel),
-        Url = uri
-      }
-    };
+      padded = padded.Substring(0, 32);
+    }
+
+    buttons.Add(new Button
+    {
+      Label = padded,
+      Url = uri
+    });
   }
 
   void ApplyImages(RichPresence presence, Dictionary<string, string> metadata, PlayState playState)
@@ -424,6 +447,24 @@ public sealed class PresenceHost
     }
 
     double now = Math.Round(DateTime.UtcNow.Subtract(DateTime.UnixEpoch).TotalSeconds);
+    if (_settings.ShowProgressBar)
+    {
+      if (duration <= 0)
+      {
+        return;
+      }
+
+      double start = now - Math.Round(position / 1000.0);
+      if (start < 0)
+      {
+        start = 0;
+      }
+
+      presence.Timestamps.StartUnixMilliseconds = ToUnixMilliseconds(start);
+      presence.Timestamps.EndUnixMilliseconds = ToUnixMilliseconds(start + Math.Round(duration / 1000.0));
+      return;
+    }
+
     if (_settings.ShowRemainingTime)
     {
       double end = now + Math.Round((duration - position) / 1000.0);
@@ -432,7 +473,7 @@ public sealed class PresenceHost
         return;
       }
 
-      presence.Timestamps.EndUnixMilliseconds = (ulong)end;
+      presence.Timestamps.EndUnixMilliseconds = ToUnixMilliseconds(end);
     }
     else
     {
@@ -442,8 +483,13 @@ public sealed class PresenceHost
         start = 0;
       }
 
-      presence.Timestamps.StartUnixMilliseconds = (ulong)start;
+      presence.Timestamps.StartUnixMilliseconds = ToUnixMilliseconds(start);
     }
+  }
+
+  static ulong ToUnixMilliseconds(double unixSeconds)
+  {
+    return (ulong)Math.Round(unixSeconds * 1000.0);
   }
 
   void ApplyParty(RichPresence presence, Dictionary<string, string> metadata)

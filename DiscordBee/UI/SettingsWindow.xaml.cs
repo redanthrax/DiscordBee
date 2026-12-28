@@ -64,6 +64,8 @@ public partial class SettingsWindow : Window
     UpdatePresenceWhenStoppedCheck.IsChecked = settings.UpdatePresenceWhenStopped;
     ShowTimeCheck.IsChecked = settings.ShowTime;
     ShowRemainingTimeCheck.IsChecked = settings.ShowRemainingTime;
+    ShowProgressBarCheck.IsChecked = settings.ShowProgressBar;
+    ListeningActivityCheck.IsChecked = settings.ListeningActivity;
     TextOnlyCheck.IsChecked = settings.TextOnly;
     ShowPlayStateCheck.IsChecked = settings.ShowPlayState;
     ShowOnlyNonPlayingStateCheck.IsChecked = settings.ShowOnlyNonPlayingState;
@@ -71,6 +73,10 @@ public partial class SettingsWindow : Window
     ButtonLabelText.Text = settings.ButtonLabel;
     ButtonUrlText.Text = settings.ButtonUrl;
     ShowButtonCheck.IsChecked = settings.ShowButton;
+    ButtonLabel2Text.Text = settings.ButtonLabel2;
+    ButtonUrl2Text.Text = settings.ButtonUrl2;
+    ShowButton2Check.IsChecked = settings.ShowButton2;
+    UpdateProgressBarControls();
     _updating = false;
     ValidateInputs();
   }
@@ -108,6 +114,8 @@ public partial class SettingsWindow : Window
     _settings.UpdatePresenceWhenStopped = UpdatePresenceWhenStoppedCheck.IsChecked == true;
     _settings.ShowTime = ShowTimeCheck.IsChecked == true;
     _settings.ShowRemainingTime = ShowRemainingTimeCheck.IsChecked == true;
+    _settings.ShowProgressBar = ShowProgressBarCheck.IsChecked == true;
+    _settings.ListeningActivity = ListeningActivityCheck.IsChecked == true;
     _settings.TextOnly = TextOnlyCheck.IsChecked == true;
     _settings.ShowPlayState = ShowPlayStateCheck.IsChecked == true;
     _settings.ShowOnlyNonPlayingState = ShowOnlyNonPlayingStateCheck.IsChecked == true;
@@ -115,6 +123,9 @@ public partial class SettingsWindow : Window
     _settings.ButtonUrl = ButtonUrlText.Text;
     _settings.ButtonLabel = ButtonLabelText.Text;
     _settings.ShowButton = ShowButtonCheck.IsChecked == true;
+    _settings.ButtonUrl2 = ButtonUrl2Text.Text;
+    _settings.ButtonLabel2 = ButtonLabel2Text.Text;
+    _settings.ShowButton2 = ShowButton2Check.IsChecked == true;
 
     if (_defaultsRestored && !_settings.IsDirty)
     {
@@ -182,6 +193,16 @@ public partial class SettingsWindow : Window
       return false;
     }
 
+    if (ShowButton2Check.IsChecked == true)
+    {
+      if (!ValidationHelpers.ValidateUri(ButtonUrl2Text.Text))
+      {
+        MarkInvalid(ButtonUrl2Text);
+        return false;
+      }
+    }
+
+    ClearMark(ButtonUrl2Text);
     ResetErrorIndications();
     return true;
   }
@@ -202,6 +223,27 @@ public partial class SettingsWindow : Window
   {
     ClearMark(DiscordAppIdText);
     ClearMark(ButtonUrlText);
+    ClearMark(ButtonUrl2Text);
+  }
+
+  private void ShowProgressBarCheck_Changed(object sender, RoutedEventArgs e)
+  {
+    UpdateProgressBarControls();
+  }
+
+  private void ShowButton2Check_Changed(object sender, RoutedEventArgs e)
+  {
+    if (_updating)
+    {
+      return;
+    }
+
+    ValidateInputs();
+  }
+
+  private void UpdateProgressBarControls()
+  {
+    ShowRemainingTimeCheck.IsEnabled = ShowProgressBarCheck.IsChecked != true;
   }
 
   private void DiscordAppIdText_TextChanged(object sender, TextChangedEventArgs e)

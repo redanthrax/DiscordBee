@@ -41,6 +41,8 @@
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBox x:Name="LargeImageText"
                      Grid.Row="0"
@@ -118,6 +120,26 @@
                      Grid.Column="1"
                      VerticalAlignment="Center"
                      TextChanged="ButtonUrlText_TextChanged"/>
+            <TextBlock Grid.Row="5"
+                       Grid.Column="0"
+                       Text="Second Button Label"
+                       Style="{StaticResource Caption}"
+                       Margin="2,16,12,4"/>
+            <TextBlock Grid.Row="5"
+                       Grid.Column="1"
+                       Text="Second Button Url"
+                       Style="{StaticResource Caption}"
+                       Margin="2,16,0,4"/>
+            <TextBox x:Name="ButtonLabel2Text"
+                     Grid.Row="6"
+                     Grid.Column="0"
+                     Margin="0,0,12,0"
+                     VerticalAlignment="Center"/>
+            <TextBox x:Name="ButtonUrl2Text"
+                     Grid.Row="6"
+                     Grid.Column="1"
+                     VerticalAlignment="Center"
+                     TextChanged="ButtonUrlText_TextChanged"/>
           </Grid>
         </Border>
         <TextBlock Text="Options" Style="{StaticResource SectionLabel}"/>
@@ -141,8 +163,11 @@
               <CheckBox x:Name="UpdatePresenceWhenStoppedCheck" Content="Show presence when no music is playing" Margin="0,0,0,10"/>
               <CheckBox x:Name="ShowTimeCheck" Content="Show time" Margin="0,0,0,10"/>
               <CheckBox x:Name="ShowRemainingTimeCheck" Content="Show remaining instead of elapsed time" Margin="0,0,0,10"/>
+              <CheckBox x:Name="ShowProgressBarCheck" Content="Show progress bar" Margin="0,0,0,10" Checked="ShowProgressBarCheck_Changed" Unchecked="ShowProgressBarCheck_Changed"/>
+              <CheckBox x:Name="ListeningActivityCheck" Content="Show as Listening" Margin="0,0,0,10"/>
               <CheckBox x:Name="TextOnlyCheck" Content="Remove images from presence" Margin="0,0,0,10"/>
-              <CheckBox x:Name="ShowButtonCheck" Content="Enable Custom Button"/>
+              <CheckBox x:Name="ShowButtonCheck" Content="Enable Custom Button" Margin="0,0,0,10"/>
+              <CheckBox x:Name="ShowButton2Check" Content="Enable Second Button" Checked="ShowButton2Check_Changed" Unchecked="ShowButton2Check_Changed"/>
             </StackPanel>
           </Grid>
         </Border>

@@ -44,6 +44,11 @@ public class Settings
   [DataMember] string _buttonLabel;
   [DataMember] string _buttonUrl;
   [DataMember] bool? _showButton;
+  [DataMember] string _buttonLabel2;
+  [DataMember] string _buttonUrl2;
+  [DataMember] bool? _showButton2;
+  [DataMember] bool? _showProgressBar;
+  [DataMember] bool? _listeningActivity;
 
   public string Separator
   {
@@ -111,6 +116,18 @@ public class Settings
     set => SetIfChanged(ShowRemainingTime, value, () => _showRemainingTime = value);
   }
 
+  public bool ShowProgressBar
+  {
+    get => _showProgressBar == true;
+    set => SetIfChanged(ShowProgressBar, value, () => _showProgressBar = value);
+  }
+
+  public bool ListeningActivity
+  {
+    get => _listeningActivity == true;
+    set => SetIfChanged(ListeningActivity, value, () => _listeningActivity = value);
+  }
+
   public bool TextOnly
   {
     get => _textOnly == true;
@@ -151,6 +168,24 @@ public class Settings
   {
     get => _showButton == true;
     set => SetIfChanged(ShowButton, value, () => _showButton = value);
+  }
+
+  public string ButtonLabel2
+  {
+    get => _buttonLabel2 ?? "";
+    set => SetIfChanged(ButtonLabel2, value ?? "", () => _buttonLabel2 = string.IsNullOrEmpty(value) ? null : value);
+  }
+
+  public string ButtonUrl2
+  {
+    get => _buttonUrl2 ?? "";
+    set => SetIfChanged(ButtonUrl2, value ?? "", () => _buttonUrl2 = string.IsNullOrEmpty(value) ? null : value);
+  }
+
+  public bool ShowButton2
+  {
+    get => _showButton2 == true;
+    set => SetIfChanged(ShowButton2, value, () => _showButton2 = value);
   }
 
   public static Settings GetInstance(string filePath)
@@ -273,6 +308,8 @@ public class Settings
     _updatePresenceWhenStopped = null;
     _showTime = null;
     _showRemainingTime = null;
+    _showProgressBar = null;
+    _listeningActivity = null;
     _textOnly = null;
     _showPlayState = null;
     _showOnlyNonPlayingState = null;
@@ -280,6 +317,9 @@ public class Settings
     _buttonLabel = null;
     _buttonUrl = null;
     _showButton = null;
+    _buttonLabel2 = null;
+    _buttonUrl2 = null;
+    _showButton2 = null;
     IsDirty = false;
   }
 

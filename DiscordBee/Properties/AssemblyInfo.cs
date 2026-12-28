@@ -18,5 +18,5 @@ using System.Runtime.Versioning;
 
 [assembly: Guid("c1acdbd8-6b22-4807-bba3-d0237ccd74c1")]
 
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyVersion("4.1.0.0")]
+[assembly: AssemblyFileVersion("4.1.0.0")]
