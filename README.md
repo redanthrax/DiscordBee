@@ -1,23 +1,32 @@
 # DiscordBee
 
-[![Github All Releases](https://img.shields.io/github/downloads/sll552/DiscordBee/total.svg)](https://github.com/sll552/DiscordBee/releases)
-[![AppVeyor](https://img.shields.io/appveyor/ci/sll552/DiscordBee.svg)](https://ci.appveyor.com/project/sll552/discordbee)
-[![GitHub license](https://img.shields.io/github/license/sll552/DiscordBee.svg)](https://github.com/sll552/DiscordBee/blob/master/LICENSE)
-[![Discord](https://img.shields.io/discord/993112078153961523?color=5865f2&logo=discord)](https://discord.gg/nmj3e2nhTd)
-
 MusicBee plugin that updates your Discord status with the currently playing track
 
 ## Installation
 
-Just copy all plugin files into your MusicBee Plugins directory (usually "C:\Program Files (x86)\MusicBee\Plugins").
+DiscordBee 4.x ships as two parts:
+
+- `mb_DiscordBee.dll` — the MusicBee plugin
+- `DiscordBee\` — the helper process that talks to Discord
+
+Copy `mb_DiscordBee.dll` and the `DiscordBee` folder into your MusicBee Plugins directory (usually `C:\Program Files (x86)\MusicBee\Plugins`). Release builds include a self-contained .NET host, so a separate .NET install is not required.
 
 ### Microsoft Store Version of MusicBee
 
 If you are using the Store version of MusicBee please use the "Add Plugin" button in MusicBee -> Settings -> Plugins and select the latest release .zip. It may display an error message (something like "... initialise Method not found ..."), ignore it and restart MusicBee. The Plugin should be loaded now.
 
-### Migration from v2.x to v3.x
+### Migration from v3.x to v4.x
 
-#### Pre - Installation
+Delete the old plugin files from `(x86)\MusicBee\Plugins` before installing 4.x:
+
+- `mb_DiscordBee.dll`
+- `mb_DiscordBee.dll.config`
+- `DiscordRPC.dll`
+- `Newtonsoft.Json.dll`
+
+Then copy the new `mb_DiscordBee.dll` and `DiscordBee` folder. Custom settings are kept.
+
+### Migration from v2.x to v3.x
 
 If you have currently installed some version 2.x of this plugin please delete all the plugin files from the plugin directory `(x86)\MusicBee\Plugins` before installing version 3.x of the plugin. The files to be removed are:
 
@@ -34,7 +43,7 @@ The separators setting will be reset to default upon first start of version 3.x.
 
 ## Usage
 
-After installing the plugin start MusicBee and your Discord status should be showing informations about your current song.
+After installing the plugin start MusicBee and your Discord status should be showing information about your current song.
 
 The Discord API has a 15s rate limit, so it can take up to 15s for a status change to actually show in Discord.
 
@@ -52,18 +61,15 @@ You can also change which characters are treated as separators. Separator charac
 
 If you are unhappy with your changes, you can always restore the defaults and save again.
 
-### Album Covers
+Saving settings updates Discord immediately. Discord can still take up to 15 seconds to show the change because of its presence rate limit.
 
-If the cover upload feature is enabled your album covers will be uploaded to an anonymous Imgur album. This album is unique to every instance of the plugin, so nothing is shared between users of the plugin.
-You don't need an Imgur account for this feature to work.
+### Album art
 
-When enabling this feature it can take a few minutes until the uploads are working (suspectedly because of a delay in album creation). This only happens when the album is created the first time.
+Album art is on by default. DiscordBee matches the current artist and album on Deezer, then iTunes, and sends that public image to Discord. Track search is used only when the album lookup misses. No API key is required. If neither site has a match, Discord keeps the MusicBee icon.
 
-Imgur has rate limits regarding uploads, those are handled by the plugin. There is a global rate limit per application as well as per user. That means even if you did not upload any covers today, it might still not work for you. You can check the status of the uploader in MusicBee under `tools -> DiscordBee -> Uploader Health`.
+Turn this off with "Show album art" in the plugin settings. Text-only mode also hides images.
 
-![Tools Menu](Screenshots/tools_menu.png)
-
-If the uploader becomes unhealthy only cached covers will work until it becomes healthy again.
+When album art is on, DiscordBee sends the current artist, album, and track title to Deezer and, if needed, iTunes to find a cover. Those requests leave this PC. Discord then downloads the returned image URL.
 
 ### Buttons
 
@@ -76,34 +82,36 @@ You can use your own Discord "Application" with this plugin. This enables you to
 
 If you want to use a custom App Id you have to create one. Got to https://discord.com/developers/applications/ and login using the account that the plugin is used with. Create a new application with a name of your choice using the button on the top right. After doing so you will get an overview of your new application, here you can copy your `Application ID`.
 
-For your new Application to be useable with the plugin you need to upload the assets that are defined [here](https://github.com/sll552/DiscordBee/blob/master/DiscordTools/Assets/AssetManager.cs#L11-L14).
-That means you need to upload one picture for each asset, all assets must be present with their defined names. For example to change the logo which is displayed if album covers are not enabled you need to:
-  
-  1. Open the Discord developer Dashboard
-  1. Select a picture that meets the requirements.
-  1. Upload this picture and name the asset `logo`
-  1. Upload all the other assets from the [Resources Folder](Resources/Icons/) with their respective names.
+For your new Application to be useable with the plugin you need to upload one picture for each asset name: `logo`, `play`, `pause`, and `stop`. `logo` is the large image when album art is missing. The pictures shipped with the plugin are in [DiscordBee/Resources/Icons](DiscordBee/Resources/Icons/).
 
 When you are done uploading the assets you can take your `Application ID` from the dashboard and insert it in the DiscordBee settings. Now DiscordBee will use your custom Name and assets.
 
-### Custom Imgur Client ID
-
-To circumvent the global rate limits you can use your own Imgur Client ID. This is only recommended if you experience that the uploader health is immediately (after first upload) false even if you haven't used DiscordBee for a day.
-
-To get a client ID you must register an application at Imgur. You need an account for that.
-Go to the [Registration Page](https://api.imgur.com/oauth2/addclient) and fill out the form by first selecting the 2nd option then selecting the 3rd for `Authorization type` (Anonymous), this dance is required for the form to ignore the URL that you don't need. You will receive a Client Id and a secret, you will only need the ID.
-
-Copy the ID and insert it in the DiscordBee Settings. The new Client ID will be used after changing the current song.
-
-## Screenshots
-
-![Small presence](Screenshots/small_presence.png)
+## Screenshot  
+  
 ![Small presence with album cover](Screenshots/small_presence_cover.png)
-![Profile](Screenshots/profile_presence.png)
+
+## Building
+
+The solution has two projects:
+
+- `Shim/DiscordBee.Shim.csproj` builds `mb_DiscordBee.dll` for .NET Framework 4.8
+- `DiscordBee/DiscordBee.csproj` builds the .NET 10 WPF host
+
+Build the shim in Release to publish the host next to the plugin:
+
+```
+dotnet build Shim/DiscordBee.Shim.csproj -c Release
+```
+
+Output lands in `bin/Release`: `mb_DiscordBee.dll` plus the `DiscordBee` host folder. Debug builds stay in `bin/Debug` unless you pass `-p:CopyToMusicBee=true`, which copies the plugin into MusicBee's Plugins folder.
+
+Tag a release with `v4.0.0` to build `DiscordBee-Release.zip` and attach it to a GitHub Release. The zip contains the plugin DLL, the host folder, `LICENSE`, and this README.
+
+See [CHANGELOG.md](CHANGELOG.md) for version notes.
 
 ## Contributing
 
-Feel free to send pull requests or open issues. The project is a Visual Studio 2019 Solution.
+Feel free to send pull requests or open issues. The project is a Visual Studio solution targeting .NET Framework 4.8 and .NET 10.
 
 ## Libraries and Assets used
 
