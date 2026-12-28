@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputType>Library</OutputType>
+    <RootNamespace>MusicBeePlugin</RootNamespace>
+    <AssemblyName>mb_DiscordBee</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)..\bin\$(Configuration)\</OutputPath>
+    <Platforms>AnyCPU</Platforms>
+    <CopyToMusicBee Condition="'$(CopyToMusicBee)' == ''">false</CopyToMusicBee>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DiscordBee\Ipc\PipeLink.cs" Link="PipeLink.cs" />
+    <Compile Include="..\DiscordBee\Ipc\MetadataSnapshot.cs" Link="MetadataSnapshot.cs" />
+    <Compile Include="..\DiscordBee\Ipc\HostOwner.cs" Link="HostOwner.cs" />
+    <Compile Include="..\DiscordBee\Properties\AssemblyInfo.cs" Link="AssemblyInfo.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DiscordBee\DiscordBee.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <Private>false</Private>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <GlobalPropertiesToRemove>TargetFramework</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemGroup>
+
+  <Target Name="PublishHost" AfterTargets="Build">
+    <PropertyGroup>
+      <HostPublishArgs Condition="'$(Configuration)' == 'Release'">-r win-x64 --self-contained true</HostPublishArgs>
+      <HostPublishArgs Condition="'$(Configuration)' != 'Release'"></HostPublishArgs>
+    </PropertyGroup>
+    <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\DiscordBee\DiscordBee.csproj&quot; -c $(Configuration) -o &quot;$(TargetDir)DiscordBee&quot; --nologo -p:CopyToMusicBee=false -p:DebugType=none -p:DebugSymbols=false $(HostPublishArgs)" />
+    <Delete Files="$(TargetDir)mb_DiscordBee.pdb;$(TargetDir)DiscordBee\DiscordBee.Host.pdb;$(TargetDir)DiscordBee\createdump.exe" />
+    <Exec Condition="'$(CopyToMusicBee)' == 'true'" Command="powershell -NoProfile -Command &quot;Start-Process cmd -ArgumentList('/C', 'xcopy \&quot;$(TargetDir)*.*\&quot; \&quot;C:\Program Files (x86)\MusicBee\Plugins\&quot; /S /Y') -Verb RunAs&quot;" />
+  </Target>
+
+</Project>

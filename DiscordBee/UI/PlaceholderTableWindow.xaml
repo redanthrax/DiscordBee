@@ -1,0 +1,29 @@
+<Window x:Class="MusicBeePlugin.UI.PlaceholderTableWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Placeholders"
+        Width="560"
+        Height="480"
+        MinWidth="360"
+        MinHeight="240"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Background}"
+        Foreground="{DynamicResource Brush.Foreground}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        ResizeMode="CanResize">
+  <DataGrid x:Name="PlaceholderGrid"
+            Margin="8,4,8,8"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False">
+    <DataGrid.Columns>
+      <DataGridTextColumn Header="Key" Binding="{Binding Key}" Width="180"/>
+      <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*"/>
+    </DataGrid.Columns>
+  </DataGrid>
+</Window>

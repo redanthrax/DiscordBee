@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build plugin
+        run: dotnet build Shim/DiscordBee.Shim.csproj -c Release
+      - name: Pack plugin
+        shell: pwsh
+        run: Compress-Archive -Path bin/Release/mb_DiscordBee.dll, bin/Release/DiscordBee, LICENSE, README.md -DestinationPath DiscordBee-Release.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiscordBee
+          path: DiscordBee-Release.zip
