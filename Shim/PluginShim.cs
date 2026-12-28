@@ -31,7 +31,7 @@ namespace MusicBeePlugin
       _about.TargetApplication = "";
       _about.Type = PluginType.General;
       _about.VersionMajor = 4;
-      _about.VersionMinor = 0;
+      _about.VersionMinor = 1;
       _about.Revision = 0;
       _about.MinInterfaceVersion = MinInterfaceVersion;
       _about.MinApiRevision = MinApiRevision;

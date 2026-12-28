@@ -73,6 +73,8 @@ When album art is on, DiscordBee sends the current artist, album, and track titl
 
 ### Buttons
 
+DiscordBee can show up to two profile buttons. Each button has its own label and URL, and each one stays off until you enable it.
+
 If you configure a custom button and would like to test it, you cannot click on the button yourself in the Discord client, this is per design and a limitation by Discord.
 You can however use the browser version of Discord to test your button.
 
@@ -105,7 +107,7 @@ dotnet build Shim/DiscordBee.Shim.csproj -c Release
 
 Output lands in `bin/Release`: `mb_DiscordBee.dll` plus the `DiscordBee` host folder. Debug builds stay in `bin/Debug` unless you pass `-p:CopyToMusicBee=true`, which copies the plugin into MusicBee's Plugins folder.
 
-Tag a release with `v4.0.0` to build `DiscordBee-Release.zip` and attach it to a GitHub Release. The zip contains the plugin DLL, the host folder, `LICENSE`, and this README.
+Tag a release with `v4.1.0` to build `DiscordBee-Release.zip` and attach it to a GitHub Release. The zip contains the plugin DLL, the host folder, `LICENSE`, and this README.
 
 See [CHANGELOG.md](CHANGELOG.md) for version notes.
 
